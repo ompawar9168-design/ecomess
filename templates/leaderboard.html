@@ -1,0 +1,54 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Leaderboard</h2>
+<p style="color:#666">Top eco users this week</p>
+
+{% if leaderboard_data and leaderboard_data|length >= 3 %}
+<div class="podium">
+
+    <div class="podium-card second">
+        <div class="podium-rank">🥈</div>
+        <h3>{{ leaderboard_data[1]['full_name'] }}</h3>
+        <p>{{ leaderboard_data[1]['total_coins'] }} coins</p>
+        <div class="podium-step">2</div>
+    </div>
+
+    <div class="podium-card first">
+        <div class="podium-rank">🥇</div>
+        <h3>{{ leaderboard_data[0]['full_name'] }}</h3>
+        <p>{{ leaderboard_data[0]['total_coins'] }} coins</p>
+        <div class="podium-step">1</div>
+    </div>
+
+    <div class="podium-card third">
+        <div class="podium-rank">🥉</div>
+        <h3>{{ leaderboard_data[2]['full_name'] }}</h3>
+        <p>{{ leaderboard_data[2]['total_coins'] }} coins</p>
+        <div class="podium-step">3</div>
+    </div>
+
+</div>
+{% endif %}
+
+<div class="rank-list">
+    {% for user in leaderboard_data %}
+    <div class="rank-card">
+        <div class="rank-left">
+            <div class="rank-number">#{{ loop.index }}</div>
+            <div>
+                <h4>{{ user['full_name'] }}</h4>
+                <p>{{ user['email'] }}</p>
+            </div>
+        </div>
+
+        <div class="rank-right">
+            <div class="rank-coins">{{ user['total_coins'] }}</div>
+            <span style="font-size:12px;color:#666;">coins</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Scan Your Plate</h2>
+<p style="color:#666">Capture your plate to detect food waste</p>
+
+<div class="scan-box">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" style="display:none;"></canvas>
+    <div class="scan-line"></div>
+</div>
+
+<div class="scan-buttons">
+    <button id="openCameraBtn" class="btn green" type="button">
+        Open Camera
+    </button>
+
+    <button id="captureBtn" class="btn" type="button">
+        Capture
+    </button>
+
+    <button id="retakeBtn" class="btn" type="button">
+        Retake
+    </button>
+</div>
+
+<div class="preview">
+    <img id="previewImage" style="display:none;">
+    <p id="previewPlaceholder" style="color:#777; text-align:center; margin-top:12px;">
+        No image selected yet
+    </p>
+</div>
+
+<form method="POST" action="/upload-plate" enctype="multipart/form-data">
+    <input type="file" name="plate_image" id="fileInput" accept="image/*">
+    <input type="hidden" name="captured_image" id="capturedImageInput">
+
+    <button class="btn upload" type="submit">
+        Upload Image
+    </button>
+</form>
+
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+{% endblock %}

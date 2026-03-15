@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EcoMess</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+</head>
+<body>
+
+<div class="app">
+    {% block content %}{% endblock %}
+</div>
+
+{% if session.get('user_id') and session.get('user_role') == 'student' and request.endpoint not in ['login', 'choose_role', 'register_student', 'register_ngo', 'register_staff'] %}
+<div class="bottom-nav">
+    <a href="/dashboard" class="nav-item">🏠<span>Dashboard</span></a>
+    <a href="/start-meal" class="nav-item">📷<span>Scan</span></a>
+    <a href="/leaderboard" class="nav-item">🏆<span>Ranks</span></a>
+    <a href="/profile" class="nav-item">👤<span>Profile</span></a>
+</div>
+{% endif %}
+
+</body>
+</html>

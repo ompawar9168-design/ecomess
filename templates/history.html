@@ -1,0 +1,47 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Meal History</h2>
+<p style="color:#666">Your past meal scans</p>
+
+{% if scan_history %}
+    <div class="history-mobile-list">
+        {% for scan in scan_history %}
+        <div class="history-mobile-card">
+
+            {% if scan['after_image'] %}
+            <div class="history-mobile-image">
+                <img src="{{ url_for('static', filename='uploads/' + scan['after_image']) }}" alt="Meal Scan">
+            </div>
+            {% endif %}
+
+            <div class="history-mobile-content">
+                <div class="history-top-row">
+                    <span class="history-leftover">{{ scan['leftover_percentage'] }}% leftover</span>
+
+                    <span class="result-badge {{ scan['status'] if scan['status'] in ['green','yellow','red'] else 'green' }}">
+                        {{ scan['status']|upper }}
+                    </span>
+                </div>
+
+                <div class="history-coins-row">
+                    <span class="history-coins">+{{ scan['coins'] }} coins</span>
+                </div>
+
+                <div class="history-time">
+                    {{ scan['created_at'] }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card">
+        <h3>No Meal History Yet</h3>
+        <p style="color:#666; margin-top:8px;">You have not completed any meal scan yet.</p>
+        <a href="/start-meal" class="btn green">Start Meal</a>
+    </div>
+{% endif %}
+
+{% endblock %}

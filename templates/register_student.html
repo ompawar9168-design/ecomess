@@ -1,0 +1,33 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Student Registration</h2>
+<p style="color:#666">Create your student account</p>
+
+<form method="POST" action="/register/student" class="mobile-form">
+
+    <label>Full Name</label>
+    <input type="text" name="full_name" required>
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <label>Hostel</label>
+    <input type="text" name="hostel" required>
+
+    <label>Branch</label>
+    <input type="text" name="branch" required>
+
+    <button type="submit" class="btn green">Get Started</button>
+
+</form>
+
+<p class="bottom-text">
+    Already registered? <a href="/login">Login</a>
+</p>
+
+{% endblock %}

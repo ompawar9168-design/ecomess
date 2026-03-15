@@ -1,0 +1,39 @@
+{% extends "base_mobile.html" %}
+{% block content %}
+
+<div class="auth-top">
+    <div class="brand-icon">🌿</div>
+    <h1 class="brand-title">EcoMess</h1>
+    <p class="brand-subtitle">Smart Food Waste Management</p>
+</div>
+
+<h2 class="section-title">Choose your role</h2>
+
+<div class="role-card" onclick="location.href='/register/student'">
+    <div class="role-icon green-icon">🎓</div>
+    <div>
+        <h3>Student</h3>
+        <p>Track meals & earn rewards</p>
+    </div>
+    <span class="role-arrow">›</span>
+</div>
+
+<div class="role-card" onclick="location.href='/staff-auth'">
+    <div class="role-icon orange-icon">🍽️</div>
+    <div>
+        <h3>Mess Staff</h3>
+        <p>Manage menu & analytics</p>
+    </div>
+    <span class="role-arrow">›</span>
+</div>
+
+<div class="role-card" onclick="location.href='/ngo-auth'">
+    <div class="role-icon red-icon">❤️</div>
+    <div>
+        <h3>NGO Partner</h3>
+        <p>Accept surplus donations</p>
+    </div>
+    <span class="role-arrow">›</span>
+</div>
+
+{% endblock %}

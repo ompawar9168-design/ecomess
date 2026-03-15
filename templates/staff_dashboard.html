@@ -1,0 +1,93 @@
+{% extends "base_staff.html" %}
+{% block content %}
+
+<h2>Admin Dashboard</h2>
+<p style="color:#666">Today's Overview</p>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="role-icon orange-icon">🔥</div>
+        <div>
+            <div class="stat-title">Food Cooked</div>
+            <div class="stat-value">{{ stats.food_cooked }} kg</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon red-icon">🗑️</div>
+        <div>
+            <div class="stat-title">Food Wasted</div>
+            <div class="stat-value">{{ stats.food_wasted }} kg</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon orange-icon">📈</div>
+        <div>
+            <div class="stat-title">Waste %</div>
+            <div class="stat-value">{{ stats.waste_percent }}%</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon red-icon">❗</div>
+        <div>
+            <div class="stat-title">Most Wasted</div>
+            <div class="stat-value">{{ stats.most_wasted }}</div>
+            <div style="font-size:13px;color:#999;">{{ stats.most_wasted_qty }} kg</div>
+        </div>
+    </div>
+</div>
+
+<div class="card ai-card">
+    <h3>✨ AI Predictions & Suggestions</h3>
+    {% for tip in suggestions %}
+    <p>• {{ tip }}</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Waste by Meal Type</h3>
+    <div class="fake-chart donut-row">
+        <div class="fake-donut meal-donut"></div>
+        <div class="fake-legend">
+            <p><span class="legend-box yellow"></span> Breakfast (31%)</p>
+            <p><span class="legend-box green"></span> Lunch (38%)</p>
+            <p><span class="legend-box purple"></span> Dinner (31%)</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Weekly Waste Trend</h3>
+    <p style="color:#666">Grams per day across all students</p>
+    <div class="fake-bars">
+        <div class="bar" style="height:140px;"></div>
+        <div class="bar" style="height:76px;"></div>
+        <div class="bar" style="height:126px;"></div>
+        <div class="bar" style="height:61px;"></div>
+        <div class="bar" style="height:116px;"></div>
+        <div class="bar" style="height:42px;"></div>
+        <div class="bar" style="height:113px;"></div>
+    </div>
+    <div class="bar-labels">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Food Demand Forecast</h3>
+    <p style="color:#666">Predicted demand (kg) next 7 days</p>
+    <div class="fake-line-chart"></div>
+</div>
+
+<div class="card">
+    <h3>Top Wasted Items</h3>
+    <div class="waste-item"><span>1 Rajma</span><div class="waste-progress"><div style="width:100%"></div></div><span>16 kg</span></div>
+    <div class="waste-item"><span>2 Raita</span><div class="waste-progress"><div style="width:88%"></div></div><span>14 kg</span></div>
+    <div class="waste-item"><span>3 Noodles</span><div class="waste-progress"><div style="width:75%"></div></div><span>12 kg</span></div>
+    <div class="waste-item"><span>4 Chole</span><div class="waste-progress"><div style="width:56%"></div></div><span>9 kg</span></div>
+    <div class="waste-item"><span>5 Kheer</span><div class="waste-progress"><div style="width:44%"></div></div><span>7 kg</span></div>
+</div>
+
+{% endblock %}

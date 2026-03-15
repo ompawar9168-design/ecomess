@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Overview | Ecomess{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-container">
+    <h1 class="dashboard-title">Admin Overview</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-value">{{ admin_stats.total_users }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Scans</h3>
+            <p class="stat-value">{{ admin_stats.total_scans }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Coins Distributed</h3>
+            <p class="stat-value">{{ admin_stats.total_coins }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Average Leftover %</h3>
+            <p class="stat-value">{{ admin_stats.avg_leftover }}%</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Food Saved Score</h3>
+            <p class="stat-value">{{ admin_stats.total_food_saved }}</p>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h2>Best Users</h2>
+
+        {% if best_users %}
+            <div class="admin-user-list">
+                {% for user in best_users %}
+                <div class="admin-user-card">
+                    <h3>{{ user['full_name'] }}</h3>
+                    <p>{{ user['email'] }}</p>
+                    <p><strong>Coins:</strong> {{ user['total_coins'] }}</p>
+                    <p><strong>Scans:</strong> {{ user['total_scans'] }}</p>
+                    <p><strong>Avg Leftover:</strong> {{ "%.2f"|format(user['avg_leftover']) }}%</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="admin-empty">No best user data available yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="admin-section">
+        <h2>Most Wasteful Users</h2>
+
+        {% if wasteful_users %}
+            <div class="admin-user-list">
+                {% for user in wasteful_users %}
+                <div class="admin-user-card danger">
+                    <h3>{{ user['full_name'] }}</h3>
+                    <p>{{ user['email'] }}</p>
+                    <p><strong>Avg Leftover:</strong> {{ "%.2f"|format(user['avg_leftover']) }}%</p>
+                    <p><strong>Scans:</strong> {{ user['total_scans'] }}</p>
+                    <p><strong>Coins:</strong> {{ user['total_coins'] }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="admin-empty">No wasteful user data available yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

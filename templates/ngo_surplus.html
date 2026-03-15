@@ -1,0 +1,52 @@
+{% extends "base_ngo.html" %}
+{% block content %}
+
+<h2>Surplus Food</h2>
+
+<div class="ngo-filter-tabs">
+    <div class="ngo-filter active">All</div>
+    <div class="ngo-filter">Available</div>
+    <div class="ngo-filter">Accepted</div>
+    <div class="ngo-filter">In Transit</div>
+    <div class="ngo-filter">Delivered</div>
+</div>
+
+{% for item in surplus_items %}
+<div class="card">
+    <div class="ngo-food-row">
+        <div class="ngo-recent-left">
+            <div class="role-icon red-icon">🍽️</div>
+            <div>
+                <h3 style="margin-bottom:6px;">{{ item.food_name }}</h3>
+                <p style="color:#666">{{ item.quantity_kg }} kg | {{ item.date }}</p>
+            </div>
+        </div>
+
+        {% if item.status == 'available' %}
+            <div class="status-pill green-status">Available</div>
+        {% elif item.status == 'accepted' %}
+            <div class="status-pill blue-status">Accepted</div>
+        {% elif item.status == 'in_transit' %}
+            <div class="status-pill orange-status">In Transit</div>
+        {% elif item.status == 'delivered' %}
+            <div class="status-pill pink-status">Delivered</div>
+        {% endif %}
+    </div>
+
+    {% if item.accepted_by %}
+    <p style="color:#aaa;">🏢 Accepted by: {{ item.accepted_by }}</p>
+    {% endif %}
+
+    <p style="color:#aaa;">🕒 Pickup: {{ item.pickup_time }}</p>
+
+    {% if item.status == 'available' %}
+        <button class="btn green">✓ Accept Donation</button>
+    {% elif item.status == 'accepted' %}
+        <button class="btn ngo-blue-btn">🚙 Mark as Picked Up</button>
+    {% elif item.status == 'in_transit' %}
+        <button class="btn" style="background:#d62828;">❤️ Mark as Delivered</button>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% endblock %}

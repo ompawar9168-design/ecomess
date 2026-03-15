@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EcoMess NGO</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+</head>
+<body>
+
+<div class="app">
+    {% block content %}{% endblock %}
+</div>
+
+{% if session.get('user_id') and session.get('user_role') == 'ngo' %}
+<div class="bottom-nav">
+    <a href="/ngo-dashboard" class="nav-item">🏠<span>Home</span></a>
+    <a href="/ngo-surplus" class="nav-item">🎁<span>Surplus</span></a>
+    <a href="/ngo-tracking" class="nav-item">📦<span>Tracking</span></a>
+</div>
+{% endif %}
+
+</body>
+</html>

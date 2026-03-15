@@ -1,0 +1,51 @@
+{% extends "base_ngo.html" %}
+{% block content %}
+
+<h2>Pickup Tracking</h2>
+<p style="color:#666">Track your donation pickups</p>
+
+{% for item in tracking_items %}
+<div class="card">
+    <div class="ngo-recent-left" style="margin-bottom:14px;">
+        <div class="role-icon red-icon">🍽️</div>
+        <div>
+            <h3 style="margin-bottom:6px;">{{ item.food_name }}</h3>
+            <p style="color:#666">{{ item.quantity_kg }} kg - {{ item.date }}</p>
+        </div>
+    </div>
+
+    <div class="tracking-step">
+        <div class="tracking-dot {% if item.status in ['accepted','in_transit','delivered'] %}done red{% endif %}"></div>
+        <div class="tracking-content">
+            <div class="tracking-title">Accepted</div>
+            <div class="tracking-sub {% if item.status == 'accepted' %}red-text{% elif item.status in ['in_transit','delivered'] %}green-text{% endif %}">
+                {% if item.status == 'accepted' %}In progress{% elif item.status in ['in_transit','delivered'] %}Completed{% else %}Pending{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="tracking-step">
+        <div class="tracking-dot {% if item.status in ['in_transit','delivered'] %}done {% if item.status == 'in_transit' %}red{% else %}green{% endif %}{% endif %}"></div>
+        <div class="tracking-content">
+            <div class="tracking-title">Picked Up</div>
+            <div class="tracking-sub {% if item.status == 'in_transit' %}red-text{% elif item.status == 'delivered' %}green-text{% endif %}">
+                {% if item.status == 'in_transit' %}In progress{% elif item.status == 'delivered' %}Completed{% else %}Pending{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="tracking-step">
+        <div class="tracking-dot {% if item.status == 'delivered' %}done red{% endif %}"></div>
+        <div class="tracking-content">
+            <div class="tracking-title">Delivered</div>
+            <div class="tracking-sub {% if item.status == 'delivered' %}red-text{% endif %}">
+                {% if item.status == 'delivered' %}Completed{% else %}Pending{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="tracking-time-box">🕒 Scheduled pickup: {{ item.pickup_time }}</div>
+</div>
+{% endfor %}
+
+{% endblock %}

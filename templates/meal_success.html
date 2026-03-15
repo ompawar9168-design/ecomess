@@ -1,0 +1,41 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Log Your Meal</h2>
+
+<div class="success-card">
+    <div class="success-icon">✓</div>
+    <h2 class="success-title">Great Job!</h2>
+
+    <p class="success-waste">
+        Waste: {{ (meal['leftover_grams'] or 0)|float|round(0)|int }}g
+    </p>
+
+    <div class="success-coins">
+        🌿 +{{ meal['coins'] or 0 }} Green Coins
+    </div>
+
+    <a href="/start-meal" class="success-btn">Log Another Meal</a>
+</div>
+
+<h3 style="margin-top:28px;">Recent Meals</h3>
+
+{% for item in recent_meals %}
+<div class="recent-meal-card">
+    <div class="recent-left">
+        <div class="recent-icon">🍽️</div>
+        <div>
+            <div class="recent-title">Lunch</div>
+            <div class="recent-date">{{ item['created_at'][:10] if item['created_at'] else '' }}</div>
+        </div>
+    </div>
+
+    <div class="recent-right">
+        <div class="recent-waste">{{ (item['leftover_grams'] or 0)|float|round(0)|int }}g waste</div>
+        <div class="recent-coins">+{{ item['coins'] or 0 }} coins</div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

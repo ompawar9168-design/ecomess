@@ -1,0 +1,55 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Your Profile</h2>
+<p style="color:#666">Track your eco contribution</p>
+
+<div class="profile-card">
+
+<div class="profile-avatar">
+👤
+</div>
+
+<h3>{{ user_name }}</h3>
+<p class="profile-email">{{ user_email }}</p>
+
+</div>
+
+<div class="stats">
+
+<div class="stat-box">
+<div class="icon green">🌿</div>
+<div>
+<div class="stat-title">Total Coins</div>
+<div class="stat-value">{{ total_coins }}</div>
+</div>
+</div>
+
+<div class="stat-box">
+<div class="icon green">📷</div>
+<div>
+<div class="stat-title">Total Scans</div>
+<div class="stat-value">{{ total_scans }}</div>
+</div>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Your Badge</h3>
+
+<div class="badge-box">
+
+🏆 Eco Warrior
+
+</div>
+
+</div>
+
+<a href="/logout" class="logout-btn">
+Logout
+</a>
+
+{% endblock %}

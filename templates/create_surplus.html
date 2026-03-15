@@ -1,0 +1,26 @@
+{% extends "base_mobile.html" %}
+{% block content %}
+
+<h2>Create Surplus Food</h2>
+<p style="color:#666">Add food available for donation</p>
+
+<form method="POST" action="/staff/create-surplus" class="mobile-form">
+    <label>Food Name</label>
+    <input type="text" name="food_name" required>
+
+    <label>Quantity (kg)</label>
+    <input type="number" step="0.1" name="quantity_kg" required>
+
+    <label>Meal Type</label>
+    <input type="text" name="meal_type" placeholder="Breakfast / Lunch / Dinner" required>
+
+    <label>Pickup Time</label>
+    <input type="text" name="pickup_time" placeholder="2:00 PM" required>
+
+    <label>Notes</label>
+    <input type="text" name="notes">
+
+    <button type="submit" class="btn green">Add Surplus</button>
+</form>
+
+{% endblock %}

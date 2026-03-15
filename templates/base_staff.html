@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EcoMess Staff</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+</head>
+<body>
+
+<div class="app">
+    {% block content %}{% endblock %}
+</div>
+
+{% if session.get('user_id') and session.get('user_role') == 'staff' %}
+<div class="bottom-nav">
+    <a href="/staff-dashboard" class="nav-item">📊<span>Dashboard</span></a>
+    <a href="/staff-menu" class="nav-item">🍽️<span>Menu</span></a>
+    <a href="/staff-analytics" class="nav-item">🕘<span>Analytics</span></a>
+    <a href="/staff-settings" class="nav-item">⚙️<span>Settings</span></a>
+</div>
+{% endif %}
+
+</body>
+</html>

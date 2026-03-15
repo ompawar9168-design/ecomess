@@ -1,0 +1,36 @@
+{% extends "base_staff.html" %}
+{% block content %}
+
+<h2>Settings</h2>
+
+<div class="card">
+    <h3>Send Notification to Students</h3>
+
+    <form method="POST" action="/staff-settings" class="mobile-form">
+        <label>Title</label>
+        <input type="text" name="title" placeholder="e.g. Waste Alert">
+
+        <label>Message</label>
+        <textarea name="message" rows="5" placeholder="Write notification message..."></textarea>
+
+        <button type="submit" class="btn orange-btn">➤ Send Notification</button>
+    </form>
+</div>
+
+<div class="card center-card">
+    <h3>Student Complaints</h3>
+    <div class="empty-state">💬</div>
+    <p style="color:#999;text-align:center;">No complaints received</p>
+</div>
+
+<div class="card">
+    <h3>Export Data</h3>
+    <a href="#" class="export-btn">📥 Export Waste Report</a>
+    <a href="#" class="export-btn">👥 Export Student Data</a>
+</div>
+
+<div class="card">
+    <a href="/logout" class="btn" style="background:#ffffff;color:#d32f2f;border:2px solid #f1caca;">↪ Logout</a>
+</div>
+
+{% endblock %}

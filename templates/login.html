@@ -1,0 +1,24 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Login</h2>
+<p style="color:#666">Sign in to continue</p>
+
+<form method="POST" action="/login" class="mobile-form">
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Password</label>
+    <input type="password" name="password" required>
+
+    <button type="submit" class="btn green">Login</button>
+
+</form>
+
+<p class="bottom-text">
+    New user? <a href="/choose-role">Choose Role</a>
+</p>
+
+{% endblock %}

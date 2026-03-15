@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Meal Result</h2>
+
+<p>Leftover Percentage</p>
+
+<h1>{{meal.leftover}}%</h1>
+
+<p>Coins Earned</p>
+
+<h2>{{meal.coins}}</h2>
+
+<h3>Before Plate</h3>
+
+<img src="/static/uploads/{{meal.before_image}}" width="200">
+
+<h3>After Plate</h3>
+
+<img src="/static/uploads/{{meal.after_image}}" width="200">
+
+<a href="/">
+<button>Back Dashboard</button>
+</a>
+
+{% endblock %}

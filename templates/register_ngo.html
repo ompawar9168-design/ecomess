@@ -1,0 +1,37 @@
+{% extends "base_mobile.html" %}
+{% block content %}
+
+<div class="auth-top">
+    <div class="brand-icon">❤️</div>
+    <h1 class="brand-title">EcoMess</h1>
+    <p class="brand-subtitle">Smart Food Waste Management</p>
+</div>
+
+<a href="/ngo-auth" class="change-role-link">← Back</a>
+
+<div class="auth-card">
+    <div class="role-pill">NGO Partner</div>
+
+    <form method="POST" action="/register/ngo" class="mobile-form">
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="Enter your name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <label>NGO Name</label>
+        <input type="text" name="ngo_name" placeholder="Enter NGO name" required>
+
+        <button type="submit" class="btn green auth-main-btn">Get Started →</button>
+    </form>
+
+    <p class="auth-bottom-text">
+        Already have an account?
+        <a href="/ngo-login">Login</a>
+    </p>
+</div>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base_staff.html" %}
+{% block content %}
+
+<div class="menu-top-row">
+    <div>
+        <h2>Today's Menu</h2>
+        <p style="color:#666">Saturday, March 14</p>
+    </div>
+    <div class="floating-add-btn">+</div>
+</div>
+
+<div class="meal-tabs">
+    <div class="meal-tab">☀️ Breakfast</div>
+    <div class="meal-tab active">🍽️ Lunch</div>
+    <div class="meal-tab">🌙 Dinner</div>
+</div>
+
+{% for item in menu_items %}
+<div class="card menu-item-card">
+    <div class="menu-category-pill">{{ item.category }}</div>
+    <h3>{{ item.name }}</h3>
+
+    <div class="menu-stats-row">
+        <div>
+            <div class="mini-label">Cooked</div>
+            <div class="mini-value">{{ item.cooked }} kg</div>
+        </div>
+        <div>
+            <div class="mini-label">Wasted</div>
+            <div class="mini-value red-text">{{ item.wasted }} kg</div>
+        </div>
+        <div>
+            <div class="mini-label">Waste %</div>
+            <div class="mini-value green-text">{{ item.waste_percent }}%</div>
+        </div>
+    </div>
+
+    <div class="menu-progress">
+        <div style="width: {{ item.waste_percent * 3 }}%"></div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

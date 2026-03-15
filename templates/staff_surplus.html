@@ -1,0 +1,21 @@
+{% extends "base_mobile.html" %}
+{% block content %}
+
+<h2>Staff Surplus Items</h2>
+<p style="color:#666">Track all created surplus food</p>
+
+{% for item in surplus_items %}
+<div class="card">
+    <h3>{{ item["food_name"] }}</h3>
+    <p>{{ item["quantity_kg"] }} kg | {{ item["meal_type"] }}</p>
+    <p>Pickup: {{ item["pickup_time"] }}</p>
+    <p>Status: <strong>{{ item["status"] }}</strong></p>
+    <p>Accepted by: {{ item["ngo_name"] or 'Not accepted yet' }}</p>
+</div>
+{% else %}
+<div class="card">
+    <p>No surplus items yet.</p>
+</div>
+{% endfor %}
+
+{% endblock %}

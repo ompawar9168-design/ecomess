@@ -1,0 +1,153 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<h2>Hello, {{ user_name }}</h2>
+<p style="color:#666">Let's reduce waste today</p>
+
+<div class="card">
+    <div class="crowd">
+        <span>👥 Mess Crowd</span>
+        <span style="color:red">High (92%)</span>
+    </div>
+</div>
+
+<div class="stats">
+
+    <div class="stat-box">
+        <div class="role-icon green-icon">🌿</div>
+        <div>
+            <div class="stat-title">Green Coins</div>
+            <div class="stat-value">{{ total_coins }}</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon red-icon">⚠️</div>
+        <div>
+            <div class="stat-title">Red Coins</div>
+            <div class="stat-value">3</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon orange-icon">🗑️</div>
+        <div>
+            <div class="stat-title">Total Waste</div>
+            <div class="stat-value">0.5 kg</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon green-icon">🍽️</div>
+        <div>
+            <div class="stat-title">Meals Logged</div>
+            <div class="stat-value">{{ total_scans }}</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+    <h3>Your Environmental Impact</h3>
+
+    <div class="impact">
+        <div>
+            🌳
+            <h2>1.13 kg</h2>
+            <p>CO2 saved</p>
+        </div>
+
+        <div>
+            💧
+            <h2>1.35 L</h2>
+            <p>Water saved</p>
+        </div>
+
+        <div>
+            👥
+            <h2>1</h2>
+            <p>People fed</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Weekly Waste Trend</h3>
+    <p style="color:#666;margin-bottom:10px;">Grams per day</p>
+    <canvas id="wasteChart"></canvas>
+</div>
+
+<div class="card">
+    <h3>Coin Growth</h3>
+    <p style="color:#666;margin-bottom:10px;">Net coins earned over time</p>
+    <canvas id="coinChart"></canvas>
+</div>
+
+<div class="card">
+    <h3>Meal Actions</h3>
+    <a href="/start-meal" class="btn green">Start Meal</a>
+    <a href="/history" class="btn">Meal History</a>
+    <a href="/leaderboard" class="btn">Leaderboard</a>
+    <a href="/profile" class="btn">Profile</a>
+    <a href="/logout" class="btn" style="background:#d32f2f;">Logout</a>
+</div>
+
+<script>
+const wasteCtx = document.getElementById('wasteChart');
+if (wasteCtx) {
+    new Chart(wasteCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+            datasets: [{
+                label: 'Waste',
+                data: [95, 122, 130, 85, 160, 26, 93],
+                backgroundColor: '#81c784',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { display: false, beginAtZero: true }
+            }
+        }
+    });
+}
+
+const coinCtx = document.getElementById('coinChart');
+if (coinCtx) {
+    new Chart(coinCtx, {
+        type: 'line',
+        data: {
+            labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+            datasets: [{
+                label: 'Coins',
+                data: [2, 4, 7, 5, 9, 11, 14],
+                borderColor: '#f9a825',
+                backgroundColor: 'rgba(249,168,37,0.18)',
+                fill: true,
+                tension: 0.35,
+                pointBackgroundColor: '#f9a825'
+            }]
+        },
+        options: {
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { display: false, beginAtZero: true }
+            }
+        }
+    });
+}
+</script>
+
+{% endblock %}

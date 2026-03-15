@@ -1,0 +1,74 @@
+{% extends "base_staff.html" %}
+{% block content %}
+
+<h2>Waste Analytics</h2>
+
+<div class="card">
+    <h3>Food Utilization</h3>
+    <div class="fake-chart donut-row">
+        <div class="fake-donut utilization-donut"></div>
+        <div class="fake-legend">
+            <p><span class="legend-box green"></span> Consumed (88%)</p>
+            <p><span class="legend-box red"></span> Wasted (12%)</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Waste by Meal</h3>
+    <div class="fake-bars meal-bars">
+        <div class="bar" style="height:120px;"></div>
+        <div class="bar" style="height:150px;"></div>
+        <div class="bar" style="height:120px;"></div>
+    </div>
+    <div class="bar-labels three">
+        <span>Breakfast</span><span>Lunch</span><span>Dinner</span>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Waste by Category</h3>
+    <div class="fake-chart donut-row">
+        <div class="fake-donut category-donut"></div>
+        <div class="fake-legend">
+            <p><span class="legend-box yellow"></span> Main Course (45%)</p>
+            <p><span class="legend-box green"></span> Side (15%)</p>
+            <p><span class="legend-box purple"></span> Others (40%)</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Weekly Waste Trend</h3>
+    <p style="color:#666">Total grams per day</p>
+    <div class="fake-line-chart orange"></div>
+</div>
+
+<div class="card">
+    <h3>Monthly Overview</h3>
+    <p style="color:#666">Last 30 days</p>
+    <div class="fake-line-chart green"></div>
+</div>
+
+<div class="card">
+    <h3>Key Metrics</h3>
+    <div class="impact">
+        <div>
+            👥
+            <h2>{{ metrics.total_students }}</h2>
+            <p>Total Students</p>
+        </div>
+        <div>
+            🍞
+            <h2>{{ metrics.avg_waste_student }}g</h2>
+            <p>Avg Waste/Student</p>
+        </div>
+        <div>
+            ↘️
+            <h2>{{ metrics.waste_rate }}%</h2>
+            <p>Waste Rate</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

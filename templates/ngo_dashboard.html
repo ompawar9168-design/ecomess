@@ -1,0 +1,92 @@
+{% extends "base_ngo.html" %}
+{% block content %}
+
+<div class="ngo-top-row">
+    <div>
+        <h2>Welcome, {{ user_name }}</h2>
+        <p style="color:#666">NGO Partner Dashboard</p>
+    </div>
+    <a href="/logout" class="ngo-logout-btn">↪</a>
+</div>
+
+<div class="stats">
+    <div class="stat-box">
+        <div class="role-icon red-icon">🎁</div>
+        <div>
+            <div class="stat-title">Available</div>
+            <div class="stat-value">{{ stats.available }}</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon green-icon">✅</div>
+        <div>
+            <div class="stat-title">Accepted</div>
+            <div class="stat-value">{{ stats.accepted }}</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon blue-icon">🚙</div>
+        <div>
+            <div class="stat-title">In Transit</div>
+            <div class="stat-value">{{ stats.in_transit }}</div>
+        </div>
+    </div>
+
+    <div class="stat-box">
+        <div class="role-icon red-icon">❤️</div>
+        <div>
+            <div class="stat-title">Delivered</div>
+            <div class="stat-value">{{ stats.delivered }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="ngo-rescue-row">
+        <div>
+            <h3>Total Food Rescued</h3>
+            <div class="ngo-big-number">{{ stats.total_rescued }} kg</div>
+        </div>
+        <div class="ngo-delivered-pill">✔ {{ stats.delivered_kg }} kg delivered</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Weekly Surplus Trend</h3>
+    <p style="color:#666">Number of surplus items per day</p>
+
+    <div class="fake-bars">
+        <div class="bar redbar" style="height:60px;"></div>
+        <div class="bar redbar" style="height:100px;"></div>
+        <div class="bar redbar" style="height:40px;"></div>
+        <div class="bar redbar" style="height:150px;"></div>
+        <div class="bar redbar" style="height:80px;"></div>
+        <div class="bar redbar" style="height:120px;"></div>
+        <div class="bar redbar" style="height:40px;"></div>
+    </div>
+
+    <div class="bar-labels">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Recent Available Surplus</h3>
+
+    {% for item in recent_available %}
+    <div class="ngo-recent-item">
+        <div class="ngo-recent-left">
+            <div class="role-icon red-icon">🍽️</div>
+            <div>
+                <div class="recent-title">{{ item.food_name }}</div>
+                <div class="recent-date">{{ item.quantity_kg }} kg - {{ item.date }}</div>
+            </div>
+        </div>
+        <div class="status-pill green-status">{{ item.status }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base_mobile.html" %}
+
+{% block content %}
+
+<h2>Log Your Meal</h2>
+<p style="color:#666;font-weight:600;">Step 2: Enter Plate Weight</p>
+
+<div class="card">
+    <form action="/calculate-waste/{{ meal['id'] }}" method="POST" class="mobile-form">
+        <div class="weight-row">
+            <div class="weight-icon green-icon">🍚</div>
+            <div class="weight-field">
+                <label>Food served (grams)</label>
+                <input type="number" step="0.1" name="food_served_grams" value="{{ meal['food_served_grams'] or '' }}" placeholder="e.g. 350" required>
+            </div>
+        </div>
+
+        <div class="weight-divider"></div>
+
+        <div class="weight-row">
+            <div class="weight-icon red-icon">🗑️</div>
+            <div class="weight-field">
+                <label>Leftover waste (grams)</label>
+                <input type="number" step="0.1" name="leftover_grams" value="{{ meal['leftover_grams'] or '' }}" placeholder="e.g. 30" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn green meal-action-btn">Calculate Waste →</button>
+    </form>
+
+    <a href="/scan-after/{{ meal['id'] }}" class="back-scan-link">← Back to scan</a>
+</div>
+
+{% endblock %}

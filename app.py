@@ -57,21 +57,6 @@ def init_db():
     )
     """)
 
-    cursor.execute("""
-    CREATE TABLE IF NOT EXISTS surplus_food (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        created_by_staff_id INTEGER,
-        accepted_by_ngo_id INTEGER,
-        food_name TEXT,
-        quantity_kg REAL,
-        meal_type TEXT,
-        pickup_time TEXT,
-        notes TEXT,
-        status TEXT DEFAULT 'available',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-    """)
-
     conn.commit()
     conn.close()
 
@@ -198,124 +183,7 @@ def get_leaderboard_data():
     return rows
 
 
-# ---------------- STAFF HELPERS ---------------- #
-
-def get_staff_stats(staff_id):
-    conn = get_db_connection()
-
-    total_surplus = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE created_by_staff_id = ?",
-        (staff_id,)
-    ).fetchone()["total"]
-
-    available = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE created_by_staff_id = ? AND status = 'available'",
-        (staff_id,)
-    ).fetchone()["total"]
-
-    accepted = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE created_by_staff_id = ? AND status = 'accepted'",
-        (staff_id,)
-    ).fetchone()["total"]
-
-    in_transit = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE created_by_staff_id = ? AND status = 'in_transit'",
-        (staff_id,)
-    ).fetchone()["total"]
-
-    delivered = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE created_by_staff_id = ? AND status = 'delivered'",
-        (staff_id,)
-    ).fetchone()["total"]
-
-    conn.close()
-    return {
-        "total_surplus": total_surplus,
-        "available": available,
-        "accepted": accepted,
-        "in_transit": in_transit,
-        "delivered": delivered
-    }
-
-
-def get_staff_surplus(staff_id):
-    conn = get_db_connection()
-    rows = conn.execute("""
-        SELECT surplus_food.*, users.full_name AS ngo_name
-        FROM surplus_food
-        LEFT JOIN users ON surplus_food.accepted_by_ngo_id = users.id
-        WHERE surplus_food.created_by_staff_id = ?
-        ORDER BY surplus_food.id DESC
-    """, (staff_id,)).fetchall()
-    conn.close()
-    return rows
-
-
-# ---------------- NGO HELPERS ---------------- #
-
-def get_ngo_stats(ngo_id):
-    conn = get_db_connection()
-
-    available = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE status = 'available'"
-    ).fetchone()["total"]
-
-    accepted = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE accepted_by_ngo_id = ? AND status = 'accepted'",
-        (ngo_id,)
-    ).fetchone()["total"]
-
-    in_transit = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE accepted_by_ngo_id = ? AND status = 'in_transit'",
-        (ngo_id,)
-    ).fetchone()["total"]
-
-    delivered = conn.execute(
-        "SELECT COUNT(*) AS total FROM surplus_food WHERE accepted_by_ngo_id = ? AND status = 'delivered'",
-        (ngo_id,)
-    ).fetchone()["total"]
-
-    total_rescued = conn.execute(
-        "SELECT COALESCE(SUM(quantity_kg), 0) AS total FROM surplus_food WHERE accepted_by_ngo_id = ? AND status = 'delivered'",
-        (ngo_id,)
-    ).fetchone()["total"]
-
-    conn.close()
-    return {
-        "available": available,
-        "accepted": accepted,
-        "in_transit": in_transit,
-        "delivered": delivered,
-        "total_rescued": total_rescued
-    }
-
-
-def get_available_surplus():
-    conn = get_db_connection()
-    rows = conn.execute("""
-        SELECT surplus_food.*, users.full_name AS staff_name
-        FROM surplus_food
-        LEFT JOIN users ON surplus_food.created_by_staff_id = users.id
-        ORDER BY surplus_food.id DESC
-    """).fetchall()
-    conn.close()
-    return rows
-
-
-def get_ngo_tracking(ngo_id):
-    conn = get_db_connection()
-    rows = conn.execute("""
-        SELECT surplus_food.*, users.full_name AS staff_name
-        FROM surplus_food
-        LEFT JOIN users ON surplus_food.created_by_staff_id = users.id
-        WHERE surplus_food.accepted_by_ngo_id = ?
-        ORDER BY surplus_food.id DESC
-    """, (ngo_id,)).fetchall()
-    conn.close()
-    return rows
-
-
-# ---------------- AUTH / HOME ---------------- #
+# ---------------- HOME ---------------- #
 
 @app.route("/")
 def home():
@@ -326,6 +194,8 @@ def home():
 def choose_role():
     return render_template("choose_role.html")
 
+
+# ---------------- STUDENT AUTH ---------------- #
 
 @app.route("/register/student", methods=["GET", "POST"])
 def register_student():
@@ -352,65 +222,10 @@ def register_student():
             hostel=hostel,
             branch=branch
         )
+        flash("Student registration successful.")
         return redirect("/login")
 
     return render_template("register_student.html")
-
-
-@app.route("/register/staff", methods=["GET", "POST"])
-def register_staff():
-    if request.method == "POST":
-        full_name = request.form.get("full_name", "").strip()
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "").strip()
-        mess_name = request.form.get("mess_name", "").strip()
-
-        if not full_name or not email or not password or not mess_name:
-            flash("All fields are required.")
-            return redirect("/register/staff")
-
-        if get_user_by_email(email):
-            flash("Email already registered.")
-            return redirect("/login")
-
-        create_user(
-            full_name=full_name,
-            email=email,
-            password=generate_password_hash(password),
-            role="staff",
-            mess_name=mess_name
-        )
-        return redirect("/login")
-
-    return render_template("register_staff.html")
-
-
-@app.route("/register/ngo", methods=["GET", "POST"])
-def register_ngo():
-    if request.method == "POST":
-        full_name = request.form.get("full_name", "").strip()
-        email = request.form.get("email", "").strip()
-        password = request.form.get("password", "").strip()
-        ngo_name = request.form.get("ngo_name", "").strip()
-
-        if not full_name or not email or not password or not ngo_name:
-            flash("All fields are required.")
-            return redirect("/register/ngo")
-
-        if get_user_by_email(email):
-            flash("Email already registered.")
-            return redirect("/login")
-
-        create_user(
-            full_name=full_name,
-            email=email,
-            password=generate_password_hash(password),
-            role="ngo",
-            ngo_name=ngo_name
-        )
-        return redirect("/login")
-
-    return render_template("register_ngo.html")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -446,7 +261,7 @@ def logout():
     return redirect("/choose-role")
 
 
-# ---------------- STUDENT ---------------- #
+# ---------------- STUDENT FLOW ---------------- #
 
 @app.route("/dashboard")
 def dashboard():
@@ -469,7 +284,10 @@ def start_meal():
 
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("INSERT INTO meal_sessions (user_id, status) VALUES (?, ?)", (session["user_id"], "started"))
+    cur.execute(
+        "INSERT INTO meal_sessions (user_id, status) VALUES (?, ?)",
+        (session["user_id"], "started")
+    )
     meal_id = cur.lastrowid
     conn.commit()
     conn.close()
@@ -498,12 +316,16 @@ def save_before(meal_id):
     if file and file.filename:
         file.save(path)
     elif captured_image:
-        if "," in captured_image:
-            _, encoded = captured_image.split(",", 1)
-        else:
-            encoded = captured_image
-        with open(path, "wb") as f:
-            f.write(base64.b64decode(encoded))
+        try:
+            if "," in captured_image:
+                _, encoded = captured_image.split(",", 1)
+            else:
+                encoded = captured_image
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(encoded))
+        except Exception:
+            flash("Before image process failed.")
+            return redirect(f"/scan-before/{meal_id}")
     else:
         flash("Please capture or select before image.")
         return redirect(f"/scan-before/{meal_id}")
@@ -543,18 +365,25 @@ def save_after(meal_id):
     if file and file.filename:
         file.save(path)
     elif captured_image:
-        if "," in captured_image:
-            _, encoded = captured_image.split(",", 1)
-        else:
-            encoded = captured_image
-        with open(path, "wb") as f:
-            f.write(base64.b64decode(encoded))
+        try:
+            if "," in captured_image:
+                _, encoded = captured_image.split(",", 1)
+            else:
+                encoded = captured_image
+            with open(path, "wb") as f:
+                f.write(base64.b64decode(encoded))
+        except Exception:
+            flash("After image process failed.")
+            return redirect(f"/scan-after/{meal_id}")
     else:
         flash("Please capture or select after image.")
         return redirect(f"/scan-after/{meal_id}")
 
     conn = get_db_connection()
-    meal = conn.execute("SELECT before_food_area FROM meal_sessions WHERE id = ?", (meal_id,)).fetchone()
+    meal = conn.execute(
+        "SELECT before_food_area FROM meal_sessions WHERE id = ?",
+        (meal_id,)
+    ).fetchone()
 
     if not meal or not meal["before_food_area"]:
         conn.close()
@@ -563,6 +392,7 @@ def save_after(meal_id):
 
     before_food_area = meal["before_food_area"]
     after_food_area = 3000
+
     food_served_grams = round(before_food_area / 20, 1)
     leftover_grams = round(after_food_area / 20, 1)
 
@@ -644,27 +474,42 @@ def meal_success(meal_id):
     meal = conn.execute("SELECT * FROM meal_sessions WHERE id = ?", (meal_id,)).fetchone()
     conn.close()
 
-    return render_template("meal_success.html", meal=meal, recent_meals=get_recent_meals(session["user_id"]))
+    return render_template(
+        "meal_success.html",
+        meal=meal,
+        recent_meals=get_recent_meals(session["user_id"])
+    )
 
 
 @app.route("/history")
 def history():
     if not student_only():
         return redirect("/login")
-    return render_template("history.html", user_name=session["user_name"], scan_history=get_meal_history(session["user_id"]))
+
+    return render_template(
+        "history.html",
+        user_name=session["user_name"],
+        scan_history=get_meal_history(session["user_id"])
+    )
 
 
 @app.route("/leaderboard")
 def leaderboard():
     if not student_only():
         return redirect("/login")
-    return render_template("leaderboard.html", user_name=session["user_name"], leaderboard_data=get_leaderboard_data())
+
+    return render_template(
+        "leaderboard.html",
+        user_name=session["user_name"],
+        leaderboard_data=get_leaderboard_data()
+    )
 
 
 @app.route("/profile")
 def profile():
     if not student_only():
         return redirect("/login")
+
     return render_template(
         "profile.html",
         user_name=session["user_name"],
@@ -674,13 +519,40 @@ def profile():
     )
 
 
-# ---------------- STAFF ---------------- #
-
-# ---------------- STAFF AUTH PAGES ---------------- #
+# ---------------- STAFF FLOW ---------------- #
 
 @app.route("/staff-auth")
 def staff_auth():
     return render_template("staff_auth.html")
+
+
+@app.route("/register/staff", methods=["GET", "POST"])
+def register_staff():
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "").strip()
+        mess_name = request.form.get("mess_name", "").strip()
+
+        if not full_name or not email or not password or not mess_name:
+            flash("All fields are required.")
+            return redirect("/register/staff")
+
+        if get_user_by_email(email):
+            flash("Email already registered.")
+            return redirect("/staff-login")
+
+        create_user(
+            full_name=full_name,
+            email=email,
+            password=generate_password_hash(password),
+            role="staff",
+            mess_name=mess_name
+        )
+        flash("Staff registration successful.")
+        return redirect("/staff-login")
+
+    return render_template("register_staff.html")
 
 
 @app.route("/staff-login", methods=["GET", "POST"])
@@ -772,21 +644,46 @@ def staff_settings():
         return redirect("/staff-login")
 
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        message = request.form.get("message", "").strip()
         flash("Notification sent successfully.")
         return redirect("/staff-settings")
 
     return render_template("staff_settings.html")
 
 
-# ---------------- NGO ---------------- #
-
-# ---------------- NGO AUTH PAGES ---------------- #
+# ---------------- NGO FLOW ---------------- #
 
 @app.route("/ngo-auth")
 def ngo_auth():
     return render_template("ngo_auth.html")
+
+
+@app.route("/register/ngo", methods=["GET", "POST"])
+def register_ngo():
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "").strip()
+        ngo_name = request.form.get("ngo_name", "").strip()
+
+        if not full_name or not email or not password or not ngo_name:
+            flash("All fields are required.")
+            return redirect("/register/ngo")
+
+        if get_user_by_email(email):
+            flash("Email already registered.")
+            return redirect("/ngo-login")
+
+        create_user(
+            full_name=full_name,
+            email=email,
+            password=generate_password_hash(password),
+            role="ngo",
+            ngo_name=ngo_name
+        )
+        flash("NGO registration successful.")
+        return redirect("/ngo-login")
+
+    return render_template("register_ngo.html")
 
 
 @app.route("/ngo-login", methods=["GET", "POST"])
@@ -932,6 +829,7 @@ def ngo_tracking():
     ]
 
     return render_template("ngo_tracking.html", tracking_items=tracking_items)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

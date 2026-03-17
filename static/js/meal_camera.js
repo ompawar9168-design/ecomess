@@ -1,71 +1,36 @@
+let stream = null;
+
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
+const previewImage = document.getElementById("previewImage");
 const openCameraBtn = document.getElementById("openCameraBtn");
 const captureBtn = document.getElementById("captureBtn");
 const retakeBtn = document.getElementById("retakeBtn");
-const previewImage = document.getElementById("previewImage");
-const previewPlaceholder = document.getElementById("previewPlaceholder");
-const fileInput = document.getElementById("fileInput");
 const capturedImageInput = document.getElementById("capturedImageInput");
-
-let stream = null;
-
-function showPreview(src) {
-    if (previewImage) {
-        previewImage.src = src;
-        previewImage.style.display = "block";
-    }
-    if (previewPlaceholder) {
-        previewPlaceholder.style.display = "none";
-    }
-}
-
-function clearPreview() {
-    if (previewImage) {
-        previewImage.src = "";
-        previewImage.style.display = "none";
-    }
-    if (previewPlaceholder) {
-        previewPlaceholder.style.display = "block";
-    }
-}
-
-function stopCamera() {
-    if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-        stream = null;
-    }
-    if (video) {
-        video.srcObject = null;
-    }
-}
+const fileInput = document.getElementById("fileInput");
 
 async function openCamera() {
-    stopCamera();
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("Camera not supported. Please use file upload.");
-        return;
-    }
-
     try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Camera is not supported on this device/browser.");
+            return;
+        }
+
+        if (stream) {
+            stopCamera();
+        }
+
         stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-                facingMode: { ideal: "environment" },
-                width: { ideal: 1280 },
-                height: { ideal: 720 }
-            },
+            video: { facingMode: "environment" },
             audio: false
         });
 
         video.srcObject = stream;
         video.style.display = "block";
-        canvas.style.display = "none";
-
-        await video.play();
+        previewImage.style.display = "none";
     } catch (error) {
-        console.error(error);
-        alert("Camera access denied or not supported on this device. Please use file upload.");
+        console.error("Camera error:", error);
+        alert("Unable to access camera. Please allow permission or use file upload.");
     }
 }
 
@@ -75,62 +40,36 @@ function captureImage() {
         return;
     }
 
-    const width = video.videoWidth;
-    const height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
 
-    if (!width || !height) {
-        alert("Camera not ready yet.");
-        return;
-    }
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-    canvas.width = width;
-    canvas.height = height;
+    const imageData = canvas.toDataURL("image/jpeg", 0.9);
+    capturedImageInput.value = imageData;
 
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, width, height);
-
-    const imageData = canvas.toDataURL("image/jpeg", 0.85);
-
-    if (capturedImageInput) {
-        capturedImageInput.value = imageData;
-    }
-
-    showPreview(imageData);
+    previewImage.src = imageData;
+    previewImage.style.display = "block";
+    video.style.display = "none";
 
     if (fileInput) {
         fileInput.value = "";
     }
-
-    stopCamera();
 }
 
 function retakeImage() {
-    if (capturedImageInput) {
-        capturedImageInput.value = "";
-    }
-    if (fileInput) {
-        fileInput.value = "";
-    }
-
-    clearPreview();
-    openCamera();
+    capturedImageInput.value = "";
+    previewImage.src = "";
+    previewImage.style.display = "none";
+    video.style.display = "block";
 }
 
-function handleFilePreview(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    if (capturedImageInput) {
-        capturedImageInput.value = "";
+function stopCamera() {
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
     }
-
-    stopCamera();
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        showPreview(e.target.result);
-    };
-    reader.readAsDataURL(file);
 }
 
 if (openCameraBtn) {
@@ -143,10 +82,6 @@ if (captureBtn) {
 
 if (retakeBtn) {
     retakeBtn.addEventListener("click", retakeImage);
-}
-
-if (fileInput) {
-    fileInput.addEventListener("change", handleFilePreview);
 }
 
 window.addEventListener("beforeunload", stopCamera);
